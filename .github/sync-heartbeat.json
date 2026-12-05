@@ -1,7 +1,7 @@
 {
-  "month": "2026-11",
-  "checkedAt": "2026-11-13T11:47:22.222Z",
-  "status": "unchanged",
-  "productCount": 744,
-  "source": "https://vfmaudio.rezaprama.workers.dev/api/status"
+  "month": "2026-12",
+  "checkedAt": "2026-12-05T08:17:32.658Z",
+  "status": "updated",
+  "productCount": 736,
+  "source": "https://vfmaudio.rezaprama.com/api/status"
 }
