@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 
-const target = new URL(process.argv[2] ?? 'https://vfmaudio.rezaprama.workers.dev');
-if (target.origin !== 'https://vfmaudio.rezaprama.workers.dev') throw new Error('Script operator ini hanya untuk https://vfmaudio.rezaprama.workers.dev.');
+const target = new URL(process.argv[2] ?? 'https://vfmaudio.rezaprama.com');
+if (!['https://vfmaudio.rezaprama.com', 'https://vfmaudio.rezaprama.workers.dev'].includes(target.origin)) throw new Error('Script operator ini hanya untuk domain vfmaudio milik proyek.');
 const token = randomBytes(32).toString('hex');
 const wrangler = resolve('node_modules/wrangler/bin/wrangler.js');
 async function runWithSecret(command: string, args: string[]): Promise<void> {

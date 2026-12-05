@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "vfmaudio",
+  "short_name": "vfmaudio",
+  "description": "Cari perangkat audio yang pas di telinga dan masuk anggaran, dari Kitab Audio Fernanda Gunsan.",
+  "lang": "id",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1e9",
+  "theme_color": "#f4f1e9",
+  "categories": ["music", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cari perangkat audio", "short_name": "Cari audio", "url": "/#katalog" },
+    { "name": "Catatan penilaian", "short_name": "Catatan", "url": "/#metode" }
+  ]
+}

@@ -37,3 +37,11 @@ Indonesian, direct, complete sentences. Show evidence and uncertainty next to de
 ## Responsive and state contracts
 
 320px minimum layout, one-column mobile results, no page overflow, no sticky overlay over final content. Native forms and dialogs, visible focus, loading text, retryable errors, filter-specific empty state. One h1, logical h2/h3, labelled controls and keyboard operation in both themes.
+
+## December 2026 release decisions
+
+The owner requested familiar community language about subjective listening. The assessment section uses “Kuping beda orang, beda rasa.” and “Yang bayar kamu, yang dengar juga kamu.” as application copy, without attributing these sayings to the sheet author. Detailed thresholds remain available in a disclosure beside the explanation.
+
+Installation extends the existing web interface as a PWA. The icon reuses the text wordmark, paper, ink, and orange; no separate mascot or illustration is introduced. Platform instructions use one native dialog with explicit Android, Apple, and desktop controls. Offline copies retain their check time and a visible stored-copy notice.
+
+Full catalog imports run after 14 elapsed days since the last successful import. A small daily status check decides whether the importer is due. The source section distinguishes the next deadline from a guaranteed execution time.

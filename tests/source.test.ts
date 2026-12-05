@@ -21,9 +21,34 @@ describe('CSV and source integrity', () => {
     const [product] = normalizeSheet(spec, [header, ['A', 'S', 'Test earphone', '700000', '', '', '', '3.5 / Type C', 'A']]);
     expect(product.usbAudio).toBe(true); expect(product.bothModesVerified).toBeNull();
   });
-  it('rejects shifted critical columns even if product names remain valid', () => {
+  it('keeps a removed optional microphone column unknown', () => {
     const shifted = [...header]; shifted[8] = 'ANC';
-    expect(() => normalizeSheet(spec, [shifted])).toThrow('kolom mic');
+    const [product] = normalizeSheet(spec, [shifted, ['A', 'S', 'Test earphone', '700000', '', '', '', '3.5', '9']]);
+    expect(product.mic).toBeNull(); expect(product.micScore).toBeNull();
+  });
+  it('follows reordered headers rather than carrying over old positions', () => {
+    const row = ['A', 'S', 'Test earphone', '700000', '', '', '', '3.5', 'A', '', '8', '7', '6', '9', '8', '8', '7'];
+    const [product] = normalizeSheet(spec, [[...header].reverse(), [...row].reverse()]);
+    expect(product.name).toBe('Test earphone'); expect(product.price).toBe(700000); expect(product.mic).toBe('A'); expect(product.scores.Treble).toBe(9);
+  });
+  it('rejects duplicate feature headers rather than guessing', () => {
+    expect(() => normalizeSheet(spec, [[...header, 'Mic Input'], ['A', 'S', 'Test earphone', '700000']])).toThrow('ambigu');
+  });
+  it('handles the new Dongle DAC amplifier column without shifting mic or sound scores', () => {
+    const dac = SHEETS.find(sheet => sheet.category === 'dongle-dac')!;
+    const headers = ['Tier', 'Value', 'DAC', 'Price + LINK', 'Shopee', 'Tiktok', 'Tipe Colokan Possibilities', 'Output', 'Colok mana?', 'DAC Chip', 'Amp chip', 'EQ', 'Sound Description', 'Sound Rate Subjective', 'Dynamics', 'Punch', 'Clarity Detail', 'Soundstage Open-ness', 'Separation of Instruments', 'Analog Digital', 'Power', 'Review', 'Bluetooh', 'Mic Input'];
+    const row = ['S', 'A', 'Test DAC', '900000', '', '', 'Type C', '3.5', '', 'DAC-X', 'AMP-Y', 'NO', '', '8.2', '8', '7', '9', '8', '7', '', '7.5', '', 'NO', 'YES'];
+    const [product] = normalizeSheet(dac, [['Source introduction'], headers, row]);
+    expect(product.driver).toBe('DAC-X'); expect(product.sound).toBe(8.2); expect(product.mic).toBe('YES'); expect(product.micScore).toBeNull(); expect(product.scores.Dinamika).toBe(8); expect(product.scores.Separasi).toBe(7); expect(product.source.row).toBe(3);
+  });
+  it('rejects a missing price header', () => {
+    const withoutPrice = [...header]; withoutPrice[3] = 'Review tambahan';
+    expect(() => normalizeSheet(spec, [withoutPrice])).toThrow('header nama/harga');
+  });
+  it('does not average a reduced set when a score column disappears', () => {
+    const withoutDriver = header.slice(0, -1);
+    const [product] = normalizeSheet(spec, [withoutDriver, ['A', 'S', 'Test earphone', '700000', '', '', '', '3.5', 'A', '', '8', '8', '8', '8', '8', '8']]);
+    expect(product.sound).toBeNull();
   });
   it('derives a sound average only from all declared components', () => {
     const row = ['A', 'S', 'Test earphone', '700000', '', '', '3.5', '', 'A', '', '8', '8', '8', '8', '8', '8', ''];

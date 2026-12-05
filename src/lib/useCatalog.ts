@@ -19,6 +19,7 @@ export function useCatalog() {
         if (!response.ok) throw new Error('API belum tersedia.');
         data = await response.json();
         if (!validCatalog(data.catalog)) throw new Error('Katalog belum valid.');
+        if (response.headers.get('X-VFMAUDIO-Cached') === '1') data.status = { ...data.status, mode: 'snapshot', lastError: 'Koneksi terputus. Menampilkan katalog yang tersimpan di perangkat ini.' };
       } catch (error) {
         if (signal?.aborted) return;
         const response = await fetch('/data/catalog.json', { signal });
@@ -33,5 +34,6 @@ export function useCatalog() {
     } finally { if (!signal?.aborted) setLoading(false); }
   }, []);
   useEffect(() => { const controller = new AbortController(); void load(controller.signal); return () => controller.abort(); }, [load]);
+  useEffect(() => { const online = () => { void load(); }; window.addEventListener('online', online); return () => window.removeEventListener('online', online); }, [load]);
   return { catalog, status, loading, error, reload: () => { void load(); } };
 }

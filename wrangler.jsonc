@@ -5,6 +5,9 @@
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "routes": [
+    { "pattern": "vfmaudio.rezaprama.com", "custom_domain": true }
+  ],
   "preview_urls": false,
   "secrets": { "required": ["SYNC_TOKEN"] },
   "assets": {

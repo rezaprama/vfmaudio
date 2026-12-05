@@ -11,37 +11,86 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   soundbar: 'Soundbar', dap: 'DAP', soundcard: 'Soundcard', 'wireless-mic': 'Mic wireless',
 };
 
+type Field = 'value' | 'quality' | 'sound' | 'mic' | 'tuning' | 'driver' | 'battery' | 'codec' | 'anc' | 'multipoint' | 'group';
 interface SheetSpec {
-  sheet: string; gid: string; category: Category; header: number; name: number; price: number[];
-  expected: string; value?: number; quality?: number; sound?: number; mic?: number;
-  connection?: number[]; tuning?: number; driver?: number; battery?: number; codec?: number;
-  anc?: number; multipoint?: number; scores?: Record<string, number>; group?: number;
+  sheet: string; gid: string; category: Category; expected: string;
+  fields: Field[]; connections?: RegExp[]; scores?: string[]; secondaryPrice?: RegExp;
 }
-
-const tonal = (start: number) => ({ Bass: start, 'Low mid': start + 1, 'High mid': start + 2, Treble: start + 3, Vokal: start + 4 });
+const tonal = ['Bass', 'Low mid', 'High mid', 'Treble', 'Vokal'];
+const technical = ['Dinamika', 'Punch', 'Detail', 'Soundstage', 'Separasi'];
+const headphoneScores = [...tonal, 'Teknis', 'Driver'];
+const fieldHeaders: Record<Field, RegExp> = {
+  value: /^value/, quality: /^(?:tier|rank|sound|sound4theprice)$/,
+  sound: /^(?:totalsound|overallsound|overall|soundratesubjective)$/,
+  mic: /^(?:mic(?:mictest|test(?:link(?:rank)?)?|input)?|microphone(?:linktest)?)$/,
+  tuning: /^(?:soundtuning|tuningdefault|tuning)$/,
+  driver: /^(?:dacchip|chip|driver|drivertype|typecapsule)$/,
+  battery: /^battery(?:withoutanc)?$/, codec: /^(?:bluetoothcodec|codec|bluetooth)$/,
+  anc: /^anc(?:anddb)?$/, multipoint: /^multipoint$/, group: /^type$/,
+};
+const scoreHeaders: Record<string, RegExp> = {
+  Bass: /^bass$/, 'Low mid': /^lo(?:w)?mid$/, 'High mid': /^hi(?:gh)?mid$/, Treble: /^treble$/, Vokal: /^voc(?:al)?$/,
+  Soundstage: /^(?:soundstage|stereoimagesoundstage)$/, Imaging: /^imaging$/,
+  Separasi: /^(?:instrumentseparation|separationofinstruments|separation)$/, Timbre: /^timbre$/, Punch: /^punch$/,
+  Detail: /^(?:detail|clarityresolution|claritydetail)$/, Teknis: /^technicality$/, Driver: /^driverquality$/, Dinamika: /^dynamics$/,
+};
+const normalizeHeader = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+const priceHeader = /^(?:price.*|harga.*|link(?:and)?price|link(?:toped|tokped)harga)$/;
 
 export const SHEETS: SheetSpec[] = [
-  { sheet: 'IEM', gid: '0', category: 'iem', header: 0, name: 2, expected: 'iem', price: [3], value: 0, quality: 1, sound: 12, connection: [6], driver: 10, scores: { ...tonal(13), Soundstage: 19, Imaging: 20, Separasi: 21, Timbre: 22, Punch: 23, Detail: 24 } },
-  { sheet: 'TWS', gid: '1388033389', category: 'tws', header: 0, name: 2, expected: 'tws', price: [3], value: 1, quality: 0, sound: 13, mic: 6, codec: 8, battery: 9, anc: 10, tuning: 26, multipoint: 28, scores: { ...tonal(14), Soundstage: 19, Separasi: 20, Imaging: 21, Timbre: 22, Punch: 23, Detail: 24 } },
-  { sheet: 'TWS NO KARET', gid: '217110824', category: 'half-in-ear', header: 0, name: 2, expected: 'tws', price: [3], value: 0, quality: 1, sound: 19, mic: 20, codec: 7, battery: 8, anc: 9, multipoint: 23, scores: { ...tonal(12), Teknis: 17, Driver: 18 } },
-  { sheet: 'OWS', gid: '1716824495', category: 'ows', header: 0, name: 1, expected: 'tws', price: [2], value: 0, sound: 7, battery: 17, scores: { ...tonal(8), Soundstage: 13, Timbre: 14, Driver: 15 } },
-  { sheet: 'W. Headphone', gid: '841974920', category: 'wireless-headphone', header: 0, name: 2, expected: 'headphone', price: [3, 4], value: 0, quality: 1, sound: 7, mic: 15, connection: [29], tuning: 18, codec: 19, battery: 20, anc: 16, multipoint: 26, driver: 27, scores: { ...tonal(8), Teknis: 13, Driver: 14 } },
-  { sheet: 'Headset Normies', gid: '2029980589', category: 'wired-earphone', header: 0, name: 2, expected: 'headphone', price: [3], value: 1, quality: 0, mic: 8, connection: [7], scores: { ...tonal(10), Teknis: 15, Driver: 16 } },
-  { sheet: 'Headphone', gid: '1785257921', category: 'headphone', header: 1, name: 1, expected: 'headphone', price: [2], quality: 0, group: 7, tuning: 17, driver: 18, scores: { ...tonal(8), Teknis: 13, Driver: 14 } },
-  { sheet: 'Gaming', gid: '627172913', category: 'gaming', header: 0, name: 1, expected: 'headphone', price: [3], quality: 0, mic: 16, connection: [17], tuning: 15, scores: { ...tonal(7), Teknis: 12, Driver: 13 } },
-  { sheet: 'Dongle DAC', gid: '1954358084', category: 'dongle-dac', header: 1, name: 2, expected: 'dac', price: [3], value: 1, quality: 0, sound: 12, mic: 22, connection: [6, 7], driver: 9, scores: { Dinamika: 13, Punch: 14, Detail: 15, Soundstage: 16, Separasi: 17 } },
-  { sheet: 'Kabel', gid: '323699644', category: 'cable', header: 0, name: 1, expected: 'kabel', price: [2], quality: 0, mic: 5, connection: [7] },
-  { sheet: 'Eartips', gid: '1788892420', category: 'eartips', header: 1, name: 1, expected: 'eartips', price: [2], quality: 0 },
-  { sheet: 'Desktop DAC', gid: '942479355', category: 'desktop-dac', header: 0, name: 1, expected: 'dac', price: [2], value: 0, sound: 9, connection: [4, 5], driver: 7, scores: { Dinamika: 10, Punch: 11, Detail: 12, Soundstage: 13, Separasi: 14 } },
-  { sheet: 'Mic', gid: '683184001', category: 'microphone', header: 0, name: 1, expected: 'microphone', price: [2], quality: 0, connection: [5], driver: 4 },
-  { sheet: 'Headphone Amp', gid: '1714045938', category: 'headphone-amp', header: 1, name: 1, expected: 'headphone amp', price: [2], quality: 0, connection: [4, 5] },
-  { sheet: 'Speaker 2 unit', gid: '587532115', category: 'speaker', header: 0, name: 1, expected: 'speaker', price: [2], value: 0, connection: [8] },
-  { sheet: 'Blutut Speaker', gid: '471843513', category: 'bluetooth-speaker', header: 1, name: 2, expected: 'speaker', price: [3], value: 0, quality: 1, connection: [9], battery: 12, codec: 10 },
-  { sheet: 'Soundbar', gid: '601572817', category: 'soundbar', header: 1, name: 1, expected: 'speaker', price: [2], quality: 0, connection: [6, 7] },
-  { sheet: 'DAP', gid: '2013799945', category: 'dap', header: 0, name: 0, expected: 'dap', price: [1], connection: [3], driver: 4, battery: 5 },
-  { sheet: 'Soundcard', gid: '1010205628', category: 'soundcard', header: 0, name: 1, expected: 'soundcard', price: [2], quality: 0, connection: [3] },
-  { sheet: 'Clip On Wireless', gid: '233981403', category: 'wireless-mic', header: 0, name: 1, expected: 'microphone', price: [2], quality: 0, connection: [4] },
+  { sheet: 'IEM', gid: '0', category: 'iem', expected: 'iem', fields: ['value', 'quality', 'sound', 'driver'], connections: [/^kabel$/], scores: [...tonal, 'Soundstage', 'Imaging', 'Separasi', 'Timbre', 'Punch', 'Detail'] },
+  { sheet: 'TWS', gid: '1388033389', category: 'tws', expected: 'tws', fields: ['value', 'quality', 'sound', 'mic', 'codec', 'battery', 'anc', 'tuning', 'multipoint'], scores: [...tonal, 'Soundstage', 'Separasi', 'Imaging', 'Timbre', 'Punch', 'Detail'] },
+  { sheet: 'TWS NO KARET', gid: '217110824', category: 'half-in-ear', expected: 'tws', fields: ['value', 'quality', 'sound', 'mic', 'codec', 'battery', 'anc', 'multipoint'], scores: headphoneScores },
+  { sheet: 'OWS', gid: '1716824495', category: 'ows', expected: 'tws', fields: ['value', 'sound', 'battery'], scores: [...tonal, 'Soundstage', 'Timbre', 'Driver'] },
+  { sheet: 'W. Headphone', gid: '841974920', category: 'wireless-headphone', expected: 'headphone', fields: ['value', 'quality', 'sound', 'mic', 'tuning', 'codec', 'battery', 'anc', 'multipoint', 'driver'], secondaryPrice: /^shopee$/, connections: [/^cablemode$/], scores: headphoneScores },
+  { sheet: 'Headset Normies', gid: '2029980589', category: 'wired-earphone', expected: 'headphone', fields: ['value', 'quality', 'mic'], connections: [/^ujungcable$/], scores: headphoneScores },
+  { sheet: 'Headphone', gid: '1785257921', category: 'headphone', expected: 'headphone', fields: ['quality', 'group', 'tuning', 'driver'], scores: headphoneScores },
+  { sheet: 'Gaming', gid: '627172913', category: 'gaming', expected: 'headphone', fields: ['quality', 'mic', 'tuning'], connections: [/^wirelesscapability$/], scores: headphoneScores },
+  { sheet: 'Dongle DAC', gid: '1954358084', category: 'dongle-dac', expected: 'dac', fields: ['value', 'quality', 'sound', 'mic', 'driver'], connections: [/^tipecolokanpossibilities$/, /^output$/], scores: technical },
+  { sheet: 'Kabel', gid: '323699644', category: 'cable', expected: 'kabel', fields: ['quality', 'mic'], connections: [/^konektordevice$/] },
+  { sheet: 'Eartips', gid: '1788892420', category: 'eartips', expected: 'eartips', fields: ['quality'] },
+  { sheet: 'Desktop DAC', gid: '942479355', category: 'desktop-dac', expected: 'dac', fields: ['value', 'sound', 'driver'], connections: [/^inputdigital$/, /^output$/], scores: technical },
+  { sheet: 'Mic', gid: '683184001', category: 'microphone', expected: 'microphone', fields: ['quality', 'driver'], connections: [/^connection$/] },
+  { sheet: 'Headphone Amp', gid: '1714045938', category: 'headphone-amp', expected: 'headphone amp', fields: ['quality'], connections: [/^input$/, /^output$/] },
+  { sheet: 'Speaker 2 unit', gid: '587532115', category: 'speaker', expected: 'speaker', fields: ['value'], connections: [/^connection$/] },
+  { sheet: 'Blutut Speaker', gid: '471843513', category: 'bluetooth-speaker', expected: 'speaker', fields: ['value', 'quality', 'battery', 'codec'], connections: [/^connection$/] },
+  { sheet: 'Soundbar', gid: '601572817', category: 'soundbar', expected: 'speaker', fields: ['quality'], connections: [/^wiredconnect$/, /^wirelessconnect$/] },
+  { sheet: 'DAP', gid: '2013799945', category: 'dap', expected: 'dap', fields: ['driver', 'battery'], connections: [/^output$/] },
+  { sheet: 'Soundcard', gid: '1010205628', category: 'soundcard', expected: 'soundcard', fields: ['quality'], connections: [/^inputoutput$/] },
+  { sheet: 'Clip On Wireless', gid: '233981403', category: 'wireless-mic', expected: 'microphone', fields: ['quality'], connections: [/^connection$/] },
 ];
+
+interface ResolvedSpec extends SheetSpec, Partial<Record<Field, number>> {
+  header: number; name: number; price: number[]; connection: number[];
+  scoreColumns: Record<string, number>;
+}
+
+function resolveSheet(spec: SheetSpec, rows: string[][]): ResolvedSpec {
+  const namePattern = spec.expected === 'headphone' ? /^(?:headphone|headphonevideoreview)$/ : new RegExp(`^${normalizeHeader(spec.expected)}$`);
+  const header = rows.slice(0, 25).findIndex(row => row.some(cell => namePattern.test(normalizeHeader(cell))) && row.some(cell => priceHeader.test(normalizeHeader(cell))));
+  if (header < 0) throw new Error(`Struktur ${spec.sheet} berubah: header nama/harga tidak ditemukan.`);
+  const mainHeaders = rows[header].map(normalizeHeader);
+  const lookup = (headers: string[], pattern: RegExp, label: string, required = false): number | undefined => {
+    const columns = headers.flatMap((cell, index) => pattern.test(cell) ? [index] : []);
+    if (columns.length > 1) throw new Error(`Struktur ${spec.sheet} ambigu: lebih dari satu kolom ${label}.`);
+    if (!columns.length && required) throw new Error(`Struktur ${spec.sheet} berubah: kolom ${label} hilang.`);
+    return columns[0];
+  };
+  const name = lookup(mainHeaders, namePattern, 'nama', true)!;
+  const next = rows[header + 1] ?? [];
+  const hasSubheaders = !clean(next[name]) && next.filter(cell => Object.values(scoreHeaders).some(pattern => pattern.test(normalizeHeader(cell)))).length >= 3;
+  const headers = mainHeaders.map((cell, index) => hasSubheaders && clean(next[index]) ? normalizeHeader(next[index]) : cell);
+  const resolved: ResolvedSpec = { ...spec, header, name, price: [lookup(mainHeaders, priceHeader, 'harga', true)!], connection: [], scoreColumns: {} };
+  if (spec.secondaryPrice) { const column = lookup(mainHeaders, spec.secondaryPrice, 'harga alternatif'); if (column !== undefined) resolved.price.push(column); }
+  for (const field of spec.fields) resolved[field] = lookup(mainHeaders, fieldHeaders[field], field);
+  for (const pattern of spec.connections ?? []) { const column = lookup(mainHeaders, pattern, 'koneksi'); if (column !== undefined) resolved.connection.push(column); }
+  for (const label of spec.scores ?? []) {
+    const pattern = label === 'Driver' && spec.category === 'half-in-ear' ? /^driver$/ : scoreHeaders[label];
+    const column = lookup(headers, pattern, label);
+    if (column !== undefined) resolved.scoreColumns[label] = column;
+  }
+  return resolved;
+}
 
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -102,31 +151,8 @@ function slug(value: string): string {
   return value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-export function normalizeSheet(spec: SheetSpec, rows: string[][]): Product[] {
-  const header = rows[spec.header]?.[spec.name]?.toLowerCase().replace(/\s+/g, ' ').trim() ?? '';
-  if (!header.includes(spec.expected)) throw new Error(`Struktur ${spec.sheet} berubah: kolom nama tidak cocok (${header}).`);
-  const columnChecks: [number | undefined, RegExp, string][] = [
-    [spec.price[0], /price|harga|link/i, 'harga'],
-    [spec.value, /value/i, 'value'],
-    [spec.quality, /tier|sound|rank/i, 'tier kualitas'],
-    [spec.mic, /mic/i, 'mic'],
-    [spec.sound, /sound|overall/i, 'nilai suara'],
-    [spec.tuning, /tuning|tonal/i, 'tuning'],
-    [spec.driver, /driver|chip|capsule/i, 'driver'],
-    [spec.battery, /battery|baterai/i, 'baterai'],
-    [spec.codec, /codec|bluet|blut/i, 'codec'],
-    [spec.anc, /anc/i, 'ANC'],
-    [spec.multipoint, /multipoint/i, 'multipoint'],
-    ...(spec.connection ?? []).map(col => [col, /cable|kabel|connect|konektor|output|input|colokan|ujung|wireless/i, 'koneksi'] as [number, RegExp, string]),
-  ];
-  for (const [column, expected, label] of columnChecks) {
-    if (column !== undefined && !expected.test(rows[spec.header]?.[column] ?? '')) throw new Error(`Struktur ${spec.sheet} berubah: kolom ${label} tidak cocok.`);
-  }
-  const scoreHeaders: Record<string, RegExp> = { Bass: /bass/i, 'Low mid': /lo(?:w)?\s*mid/i, 'High mid': /hi(?:gh)?\s*mid/i, Treble: /treble/i, Vokal: /voc/i, Soundstage: /soundstage|stereo\s*image/i, Imaging: /imaging/i, Separasi: /separation|instruments/i, Timbre: /timbre/i, Punch: /punch/i, Detail: /detail|resolution|clarity/i, Teknis: /technicality/i, Driver: /driver/i, Dinamika: /dynamics/i };
-  for (const [label, column] of Object.entries(spec.scores ?? {})) {
-    const combinedHeader = `${rows[spec.header]?.[column] ?? ''} ${rows[spec.header + 1]?.[column] ?? ''}`;
-    if (!scoreHeaders[label]?.test(combinedHeader)) throw new Error(`Struktur ${spec.sheet} berubah: komponen ${label} tidak cocok.`);
-  }
+export function normalizeSheet(definition: SheetSpec, rows: string[][]): Product[] {
+  const spec = resolveSheet(definition, rows);
   const products: Product[] = [];
   const seen = new Set<string>();
   for (let index = spec.header + 1; index < rows.length; index++) {
@@ -140,13 +166,13 @@ export function normalizeSheet(spec: SheetSpec, rows: string[][]): Product[] {
     seen.add(id);
     const get = (col: number | undefined) => col === undefined ? null : clean(row[col]);
     const scores: Record<string, number> = {};
-    for (const [label, col] of Object.entries(spec.scores ?? {})) {
+    for (const [label, col] of Object.entries(spec.scoreColumns)) {
       const value = numeric(row[col]);
       if (value !== null) scores[label] = value;
     }
     const explicitSound = spec.sound === undefined ? null : numeric(row[spec.sound]);
     const values = Object.values(scores);
-    const derived = explicitSound === null && values.length >= 5 && values.length === Object.keys(spec.scores ?? {}).length;
+    const derived = explicitSound === null && values.length >= 5 && values.length === (spec.scores?.length ?? 0);
     const sound = explicitSound ?? (derived ? values.reduce((sum, score) => sum + score, 0) / values.length : null);
     const connection = clean(spec.connection?.map(col => row[col]).filter(Boolean).join('\n'));
     const mic = get(spec.mic);
@@ -176,9 +202,15 @@ export function normalizeSheet(spec: SheetSpec, rows: string[][]): Product[] {
   return products;
 }
 
+export class SourceFetchError extends Error {
+  constructor(message: string, readonly retryable: boolean) { super(message); }
+}
+
 async function fetchBounded(url: string, maxBytes = 2_500_000): Promise<string> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { Accept: 'text/csv,text/html' } });
-  if (!response.ok) throw new Error(`Sumber mengembalikan HTTP ${response.status}.`);
+  let response: Response;
+  try { response = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { Accept: 'text/csv,text/html' } }); }
+  catch { throw new SourceFetchError('Koneksi sumber terputus atau melewati batas waktu.', true); }
+  if (!response.ok) throw new SourceFetchError(`Sumber mengembalikan HTTP ${response.status}.`, response.status === 429 || response.status >= 500);
   if (!response.body) throw new Error('Sumber mengembalikan isi kosong.');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();

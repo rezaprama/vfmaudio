@@ -1,43 +1,57 @@
 # vfmaudio
 
-[Buka vfmaudio](https://vfmaudio.rezaprama.workers.dev) · [Kitab Audio asli](https://docs.google.com/spreadsheets/d/1KXDCrMErS1ZjjJhxjTYqNax1bjWWl4peXv0eaLMlxVc/edit) · [Jadwal sinkronisasi](https://github.com/rezaprama/vfmaudio/actions/workflows/sync.yml)
+**Cari perangkat audio yang masuk anggaran dan cocok dengan kebutuhanmu.**
 
-Pencari perangkat audio berdasarkan anggaran, jenis perangkat, koneksi, mic, dan kebutuhan mendengarkan. Sumber penilaian adalah **Kitab Audio oleh Fernanda Gunsan**. Proyek ini independen. Penilaian bersifat subjektif; review lengkap dan tautan belanja tetap diarahkan ke sheet asli, sampai ke baris produknya.
+[Buka vfmaudio](https://vfmaudio.rezaprama.com) · **Bahasa Indonesia** / [English](README.en.md) · [Kitab Audio asli](https://docs.google.com/spreadsheets/d/1KXDCrMErS1ZjjJhxjTYqNax1bjWWl4peXv0eaLMlxVc/edit)
 
-Tulis, misalnya:
+[![Checks](https://github.com/rezaprama/vfmaudio/actions/workflows/checks.yml/badge.svg)](https://github.com/rezaprama/vfmaudio/actions/workflows/checks.yml) [![Sync Kitab Audio](https://github.com/rezaprama/vfmaudio/actions/workflows/sync.yml/badge.svg)](https://github.com/rezaprama/vfmaudio/actions/workflows/sync.yml)
+
+vfmaudio menyaring pilihan dari **Kitab Audio oleh Fernanda Gunsan**. Sebutkan anggaran, jenis perangkat, koneksi, dan kebutuhanmu. Aplikasi mengubahnya menjadi filter yang bisa kamu periksa dan ubah sendiri. Setiap produk terhubung ke baris sumbernya; review lengkap dan tautan belanja tetap berada di sheet penulis.
 
 > Budget 1 juta, IEM atau headphone wireless, USB-C dan 3.5 mm, mic untuk Zoom, buat musik.
 
-Kalimat diterjemahkan menjadi filter yang terlihat dan dapat diedit. Penerjemah memakai aturan bahasa Indonesia, tanpa layanan LLM atau biaya per percakapan. Detail yang belum dikenali tidak dianggap sudah diterapkan. Filter manual tetap menjadi kontrol yang menentukan hasil.
+**Kuping beda orang, beda rasa.** Review membantu mempersempit pilihan. Kenyamanan dan suara yang kamu nikmati tetap perlu dicoba sendiri. Yang bayar kamu, yang dengar juga kamu.
 
-## Perilaku utama
+## Dari kebutuhan ke pilihan
 
-- Katalog 20 tab audio. Jumlah produk mengikuti hasil impor, bukan angka tetap.
-- Anggaran mencakup cadangan aksesori yang diisi pengguna. Cadangan adalah estimasi, bukan harga paket atau bukti kompatibilitas.
-- Koneksi USB-C untuk charging tidak dihitung sebagai USB audio. Varian konektor tidak otomatis membuktikan kedua konektor bekerja pada unit yang sama. Nilai mic wireless tidak membuktikan mic bekerja saat berkabel.
-- Hasil terverifikasi didahulukan. Di antara hasil belum lengkap, harga yang diketahui dan jumlah fakta yang masih kosong didahulukan, lalu tier value sumber, nilai suara dalam kelompok yang sama, dan harga. Urutan alternatif tersedia untuk harga atau suara.
-- IEM, TWS, dan kategori lain tidak diperingkat silang. Headphone open-back, closed-back, dan tipe yang belum tercatat dipisahkan.
-- Nilai suara turunan hanya muncul jika semua komponen penilaian tersedia dan valid. Label “rata-rata” membedakannya dari total yang dicatat penulis. Nilai kosong bukan nol.
-- Ambang mic untuk meeting adalah minimal grade A, atau nilai numerik 7.5/10. Ambang suara untuk musik dapat diubah. Ini aturan penyaringan aplikasi, bukan sertifikasi audiophile atau hasil uji mandiri.
-- Bandingkan hingga tiga produk, bagikan filter melalui URL, buka rincian bukti, dan gunakan tema terang/gelap. Tidak perlu login pengunjung.
+- Tulis kebutuhan dalam bahasa Indonesia atau gunakan filter manual. Penerjemah memakai aturan yang bisa diperiksa, tanpa layanan LLM. Kebutuhan yang belum dikenali ditandai.
+- Pilih anggaran dan cadangan aksesori. Cadangan adalah perkiraanmu, bukan harga paket atau bukti kompatibilitas.
+- Periksa hasil beserta alasannya. Fakta yang kosong tetap **belum tercatat**. Mode ketat hanya menampilkan kandidat dengan semua kebutuhan yang tercatat terpenuhi.
+- Bandingkan hingga tiga produk, bagikan filter melalui URL, lalu buka baris sumber sebelum membeli. Tidak perlu akun pengunjung.
 
-## Sumber data dan database
+## Angka punya konteks
 
-Google Sheets adalah sumber editorial. Excel juga dapat menjadi sumber melalui proses impor, tetapi file Excel bukan server database untuk permintaan web. Implementasi ini membaca ekspor CSV publik dari setiap tab Google Sheets, lalu menyimpan snapshot tervalidasi di **Cloudflare D1**. Browser membaca D1 melalui Cloudflare Worker; Google tidak diakses pada setiap pencarian.
+IEM, TWS, headphone, DAC, dan kategori lain mempunyai kegunaan serta skala penilaian berbeda. vfmaudio mempertahankan batas kategori; headphone open-back dan closed-back juga dipisahkan. Grade value berasal dari sumber. Nilai suara dibandingkan dalam kelompok yang sama. Rata-rata turunan hanya dihitung jika semua komponennya tersedia dan valid.
 
-Review panjang dan tautan afiliasi tidak disalin ke katalog. Data yang disimpan meliputi nama, harga acuan, penilaian, kolom fitur yang tersedia, serta tab/baris sumber. Sheet sumber tidak pernah diedit.
+USB-C untuk charging **tidak membuktikan USB audio**. Varian konektor tidak membuktikan dua konektor tersedia pada satu unit. Nilai mic wireless tidak membuktikan mic bekerja lewat kabel. Informasi kosong tidak diubah menjadi janji fitur.
 
-Sinkronisasi dijadwalkan oleh **GitHub Actions** pada `17 */6 * * *` (UTC), sekitar 01.17, 07.17, 13.17, dan 19.17 WIB. Eksekusi GitHub dapat tertunda. Jadwal Cloudflare tidak dipakai karena kuota lima cron trigger akun sudah terisi; tidak ada job lain atau paket akun yang diubah.
+Filter mic untuk meeting memakai minimal grade A atau 7,5/10. Batas suara untuk musik bisa diubah. Keduanya adalah aturan penyaringan aplikasi, bukan sertifikasi audiophile atau hasil pengujian mandiri. Harga merupakan acuan dari sheet; cek harga, varian, garansi, dan kompatibilitas di penjual.
 
-Worker mengambil semua tab sebelum menyimpan hasil. Pemeriksaan header kolom kritis, tab kosong, ukuran data, dan penurunan jumlah produk lebih dari 25% mencegah snapshot rusak menimpa data baik. Penggantian current/previous, status, dan riwayat dilakukan dalam satu batch D1. Kegagalan mempertahankan snapshot terakhir dan dicatat di `sync_state`/`sync_runs`. Riwayat dibatasi 100 entri.
+## Pasang seperti aplikasi
 
-Waktu “pemeriksaan”, “terakhir berhasil”, dan “snapshot berubah” adalah waktu aplikasi. Judul sumber ditampilkan terpisah; tanggal judul tidak dianggap waktu edit yang terverifikasi. Jika API gagal, browser memakai snapshot saat deployment dengan pemberitahuan yang terlihat. Kegagalan lebih dari 24 jam memunculkan penanda data lama.
+vfmaudio tersedia sebagai **Progressive Web App (PWA)**. Buka [vfmaudio.rezaprama.com](https://vfmaudio.rezaprama.com), lalu pilih **Pasang vfmaudio** untuk panduan sesuai perangkat.
 
-GitHub menonaktifkan workflow terjadwal di repositori publik setelah 60 hari tanpa aktivitas repositori. Untuk menjaga aktivitas yang bermakna, workflow menyimpan satu catatan pemeriksaan sumber yang benar-benar berhasil setiap bulan di `.github/sync-heartbeat.json`. Catatan berisi waktu dan jumlah produk dari respons importer yang berhasil, bukan aktivitas rekaan. Token job diberi izin tulis hanya untuk repo ini dan hanya selama job berlangsung. Jika sinkronisasi terus gagal, catatan sukses tidak dibuat; pantau Actions dan penanda data lama di UI. [Ketentuan jadwal GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+| Perangkat | Cara memasang |
+| --- | --- |
+| Android | Chrome: menu tiga titik, lalu Instal aplikasi atau Tambahkan ke layar utama. |
+| iPhone / iPad | Safari: Bagikan, Tambahkan ke Layar Utama, lalu aktifkan Buka sebagai App jika tersedia. |
+| Laptop / desktop | Chrome atau Edge: ikon instalasi di kolom alamat. Safari pada Mac yang mendukung: File, Add to Dock. |
 
-## Menjalankan proyek
+Nama menu mengikuti bahasa dan versi browser. Setelah halaman dan katalog tersimpan, salinannya dapat dibaca saat offline dengan waktu pemeriksaan tetap terlihat. Sambungkan lagi untuk memperoleh data baru. Instalasi melalui browser; proyek ini belum menerbitkan aplikasi di Play Store atau App Store.
 
-Butuh Node.js 24, npm, dan login Wrangler untuk deployment.
+## Sumber dan pembaruan
+
+Google Sheets menjadi sumber editorial yang dibaca saja. Ekspor CSV dari 20 tab dinormalisasi dan disimpan sebagai snapshot di **Cloudflare D1**. Browser membaca snapshot melalui Worker; setiap pencarian tidak perlu mengunduh Google Sheets. Excel juga bisa menjadi sumber melalui importer, tetapi file Excel sendiri bukan server database situs.
+
+**Impor penuh dilakukan setelah 14 hari sejak keberhasilan terakhir.** GitHub Actions mengecek jatuh tempo setiap hari sekitar **07.17 WIB**. Sebelum waktunya, job selesai tanpa memanggil importer. Eksekusi GitHub dapat tertunda; impor berjalan pada pemeriksaan berikutnya setelah jatuh tempo. Tanggal pemeriksaan aplikasi berbeda dari tanggal penulis mengedit sheet.
+
+Importer memetakan nama header dan memeriksa identitas, ambiguitas, tab kosong, batas ukuran, serta penurunan jumlah produk lebih dari 25% per tab. Semua tab harus lolos sebelum snapshot diganti secara atomik. Kegagalan mempertahankan data terakhir dan menampilkan alasan error. Kolom fitur opsional yang hilang menjadi informasi yang belum diketahui.
+
+Review panjang dan tautan afiliasi tidak disalin. Katalog menyimpan fakta terstruktur dan tautan tab/baris sumber. vfmaudio adalah proyek independen; tidak menyatakan afiliasi atau dukungan resmi dari penulis Kitab Audio.
+
+## Pengembangan
+
+Butuh **Node.js 24**, npm, dan Wrangler untuk backend Cloudflare.
 
 ```sh
 npm ci
@@ -47,44 +61,20 @@ npm run build
 npm run dev
 ```
 
-Vite berjalan pada localhost dan mem-proxy `/api` ke Worker port 8787. Untuk Worker lokal dan D1:
+Vite mem-proxy `/api` ke Worker lokal pada port 8787. Tanpa backend, frontend dapat memakai snapshot deployment dengan pemberitahuan. Setup D1, seed, secret, deployment, pemulihan, dan diagnosis Actions tersedia dalam [panduan operasi](docs/OPERATIONS.md).
 
 ```sh
-npm run db:local
 npm run sync:seed
-npx wrangler d1 execute vfmaudio --local --file=.cache/seed.sql
-npm run dev:worker
-```
-
-Jika kebijakan Windows memblokir `workerd.exe`, Vite tetap dapat menguji frontend menggunakan snapshot dengan peringatan. Jangan melemahkan kebijakan Windows; verifikasi backend melalui deployment Cloudflare.
-
-Untuk database baru pada akun lain, jalankan `wrangler d1 create vfmaudio`, perbarui ID di `wrangler.jsonc`, lalu jalankan migrasi dan seed dengan `--remote`. Seed SQL memakai staging dan potongan kecil agar setiap pernyataan di bawah batas SQL D1. `python scripts/verify-import.py` memeriksa bahwa impor menghasilkan JSON yang identik dengan snapshot.
-
-## Deployment dan operasi
-
-```sh
-npm run build
 npx wrangler deploy --dry-run
-npx wrangler deploy
+npm run deploy
 ```
 
-GitHub Actions `Checks` menjalankan tes, typecheck/build, dan dry run. Deployment kode menggunakan Wrangler; workflow `Sync Kitab Audio` hanya memperbarui katalog D1 dan tidak perlu rebuild frontend.
+`sync:seed` memperbarui snapshot lokal; perintah itu tidak mengubah sheet atau database produksi. Workflow sync memperbarui D1 tanpa rebuild frontend. Token admin hanya berada di secret Worker dan GitHub Actions, tidak di browser atau repositori.
 
-`SYNC_TOKEN` disimpan sebagai secret Worker, dan pasangan nilainya sebagai GitHub Actions secret `VFMAUDIO_SYNC_TOKEN`. Token tidak ditulis ke file atau dicetak. Untuk rotasi kedua secret sekaligus dan pemeriksaan manual, dengan Wrangler dan GitHub CLI sudah login:
+## Ikut merawat
 
-```sh
-npm run sync:remote -- https://vfmaudio.rezaprama.workers.dev
-```
+Laporkan bug melalui [GitHub Issues](https://github.com/rezaprama/vfmaudio/issues). Sertakan URL filter, kebutuhan yang ditulis, hasil yang diharapkan, dan baris sumber jika terkait data. Jangan sertakan token atau informasi pribadi. Koreksi review editorial ditujukan ke sumber aslinya; proyek ini menjaga cara data dibaca dan ditampilkan.
 
-Script operator khusus repositori ini membuat token baru di memori, menyimpan kedua secret melalui stdin, lalu memanggil importer yang sama dengan workflow terjadwal. Token tidak dipakai oleh browser. Endpoint `POST /api/admin/sync` menolak permintaan tanpa token. Perbandingan token memakai hash dan `timingSafeEqual`. Untuk fork, ubah target repositori/URL workflow dan konfigurasi D1 sebelum memakai script operator.
+Pull request sebaiknya menjelaskan perubahan perilaku dan pemeriksaannya. Pertahankan sumber, nilai yang belum diketahui, dan batas kategori. Baca [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md), dan [catatan verifikasi](docs/VERIFICATION.md) sebelum mengubah alur pengguna.
 
-Endpoint baca publik:
-
-- `/api/catalog`: katalog dan status, ETag, cache lima menit.
-- `/api/status`: hasil pemeriksaan terakhir dan sepuluh riwayat terbaru.
-
-Jika struktur sumber berubah, periksa header ekspor CSV dan perbarui pemetaan `src/lib/source.ts`. Jalankan tes dan impor seed sebelum deployment; jangan mematikan validasi agar error terlihat hilang. Snapshot `previous` dipertahankan untuk pemulihan operator.
-
-## Desain dan verifikasi
-
-Arah editorial dipilih pemilik proyek dan dicatat di [DESIGN.md](DESIGN.md). Aturan [anti-slop](https://github.com/miqdadbadjuber/anti-slop) disertakan pada commit upstream yang tercatat di [anti-slop/UPSTREAM.md](anti-slop/UPSTREAM.md), dengan lisensi aslinya. Laporan gate dan bukti uji tersedia di [docs/VERIFICATION.md](docs/VERIFICATION.md).
+Arah editorial memakai kertas hangat, tinta gelap, dan aksen jingga. Aturan [anti-slop](https://github.com/miqdadbadjuber/anti-slop) diterapkan selama desain dan pengembangan; versi upstream dan lisensinya dicatat di [anti-slop/UPSTREAM.md](anti-slop/UPSTREAM.md).

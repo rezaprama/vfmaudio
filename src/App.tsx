@@ -6,6 +6,8 @@ import type { Category, Constraints, Product } from './lib/types';
 import { useCatalog } from './lib/useCatalog';
 import Modal from './components/Modal';
 import { ProductRow } from './components/ProductRow';
+import InstallApp from './components/InstallApp';
+import { nextSyncAt, SYNC_STALE_AFTER_MS } from './lib/syncPolicy';
 
 const EXAMPLES = [
   { label: 'Rp1 juta · Zoom + musik', text: 'Budget 1 juta, IEM atau headphone wireless, USB-C dan 3.5 mm, mic oke untuk Zoom, buat musik audiophile.' },
@@ -31,7 +33,7 @@ export default function App() {
   const results = useMemo(() => recommend(catalog?.products ?? [], constraints, sort), [catalog, constraints, sort]);
   const count = results.groups.reduce((sum, group) => sum + group.items.length, 0);
   const compareProducts = catalog?.products.filter(product => selected.includes(product.id)) ?? [];
-  const stale = !!status?.lastSuccessAt && Date.now() - Date.parse(status.lastSuccessAt) > 24 * 60 * 60 * 1000;
+  const stale = !!status?.lastSuccessAt && Date.now() - Date.parse(status.lastSuccessAt) > SYNC_STALE_AFTER_MS;
   const activeRequirements = [constraints.usb, constraints.jack, constraints.mic, constraints.music, constraints.anc, constraints.multipoint].filter(Boolean).length;
 
   function patch<K extends keyof Constraints>(key: K, value: Constraints[K]) { setConstraints(current => ({ ...current, [key]: value })); setExpanded([]); }
@@ -77,10 +79,11 @@ export default function App() {
       <section className="request-section" aria-label="Pencarian berdasarkan kebutuhan">
         <form onSubmit={submit} className="request-form"><label htmlFor="needs">Audio seperti apa yang kamu cari?</label><div className="request-input-row"><textarea id="needs" value={query} onChange={event => setQuery(event.target.value)} maxLength={1500} placeholder="Misalnya: uang 1 juta, IEM atau headphone wireless, USB-C dan 3.5 mm, mic untuk Zoom, enak buat musik." rows={2} /><button className="primary-button" type="submit"><MagnifyingGlassIcon size={19} aria-hidden="true" />Cari yang cocok</button></div></form>
         <div className="examples"><span>Coba kebutuhan:</span>{EXAMPLES.map(example => <button key={example.label} onClick={() => applyNeeds(example.text)}>{example.label}</button>)}</div>
+        <a className="install-shortcut" href="#pasang">Pasang di hp atau laptop</a>
         {notices.length > 0 && <div className="parse-notice" role="status">{notices.map(notice => <p key={notice}>{notice}</p>)}</div>}
       </section>
 
-      {(status?.lastError || stale) && <div className="data-warning" role="status"><QuestionIcon size={20} aria-hidden="true" /><p>{status?.mode === 'snapshot' ? 'Katalog live belum terhubung. Menampilkan snapshot unduhan.' : status?.lastError ? 'Pemeriksaan sumber terakhir gagal. Hasil memakai data terakhir yang berhasil disimpan.' : 'Sumber belum berhasil diperiksa dalam 24 jam.'} <span>Terakhir berhasil: {dateTime(status?.lastSuccessAt)}.</span></p><button className="text-button" onClick={reload}>Coba lagi</button></div>}
+      {(status?.lastError || stale) && <div className="data-warning" role="status"><QuestionIcon size={20} aria-hidden="true" /><p>{status?.mode === 'snapshot' ? 'Koneksi katalog terputus. Menampilkan salinan yang tersimpan.' : status?.lastError ? 'Pemeriksaan sumber terakhir gagal. Hasil memakai data terakhir yang berhasil disimpan.' : 'Pemeriksaan sumber sudah melewati jadwal dua mingguan.'} <span>Terakhir berhasil: {dateTime(status?.lastSuccessAt)}.</span></p><button className="text-button" onClick={reload}>Coba lagi</button></div>}
 
       <div className="catalog-layout">
         <aside className={`filters ${filtersOpen ? 'is-open' : ''}`} aria-label="Filter kebutuhan">
@@ -109,9 +112,21 @@ export default function App() {
         </section>
       </div>
 
-      <section className="method-section" id="metode" aria-labelledby="method-heading"><div className="method-title"><p className="section-index">Catatan penilaian</p><h2 id="method-heading">Baca angkanya.<br /><em>Pahami batasnya.</em></h2></div><div className="method-copy"><h3>Value mengikuti penilaian penulis.</h3><p>Kecocokan syarat didahulukan. Setelah itu, urutan mengikuti tier value dari Kitab Audio, nilai suara dalam kelompok yang sama, lalu harga. Tier kualitas tetap terpisah dari tier value. Produk tanpa nilai value tidak mendapat nilai rekaan.</p><h3>Data kosong tetap kosong.</h3><p>Label “Sesuai data” berarti syarat yang kamu pilih tercatat memenuhi di sumber. “Perlu cek” berarti ada fakta yang belum tersedia. Label ini bukan hasil uji mandiri. Nilai mic minimal A atau 7.5/10 dipakai untuk filter meeting; sistem belum menilai tiap kondisi ruangan atau mode kabel.</p><h3>Selera tidak punya sertifikat.</h3><p>Penilaian suara bersifat subjektif. Skor IEM, TWS, serta headphone tidak dibandingkan silang. Headphone open-back dan closed-back juga dipisahkan. Nilai bass menunjukkan kualitas, bukan jumlah bass. Ambang suara untuk musik dapat kamu ubah; kata “audiophile” tidak dianggap sertifikasi.</p><h3>Cadangan bukan paket yang dijamin cocok.</h3><p>Cadangan aksesori adalah nominal yang kamu isi, ditambahkan ke harga perangkat. Kecocokan pin kabel IEM, dukungan TRRS/CTIA, varian konektor, dan mic pada perangkatmu tetap perlu dicek. Sediakan cadangan jika memakai adaptor, lalu bandingkan rincian pada sumber.</p></div></section>
+      <section className="method-section" id="metode" aria-labelledby="method-heading"><div className="method-title"><p className="section-index">Catatan penilaian</p><h2 id="method-heading">Kuping beda orang,<br /><em>beda rasa.</em></h2><p className="listening-note">Yang bayar kamu, yang dengar juga kamu.</p></div><div className="method-copy"><h3>Review jadi bekal sebelum nyobain.</h3><p>Penilaian di sini bersumber dari Kitab Audio Fernanda Gunsan. Lagu yang diputar, volume, fit di telinga, dan selera bisa bikin pengalaman kita beda. Pakai review buat bikin daftar incaran. Kalau ada kesempatan, cobain dulu sebelum checkout.</p><h3>Angkanya dibaca bareng jenis perangkatnya.</h3><p>Bandingkan nilai IEM dengan IEM, TWS dengan TWS. Headphone open-back dan closed-back juga punya kelompok sendiri. Nilai bass tinggi berarti kualitasnya dinilai bagus, bukan pasti lebih ngebass. Sesuaikan dengan musik yang memang kamu dengarkan.</p><h3>Cek yang belum jelas sebelum beli.</h3><p>USB-C kadang cuma buat ngecas. Mic yang bagus lewat Bluetooth belum tentu hidup saat pakai kabel. Kalau tertulis “Perlu cek”, buka review dan varian produknya dulu. Dana aksesori yang kamu isi masih cadangan; kecocokan pin, adaptor, dan dukungan mic tetap perlu dipastikan.</p><details className="ranking-details"><summary>Cara vfmaudio menyusun pilihan</summary><p>Kebutuhan yang tercatat cocok didahulukan. Pada hasil yang belum lengkap, harga yang diketahui dan jumlah fakta yang belum jelas ikut menentukan urutan. Setelah itu, urutan mengikuti tier value di Kitab Audio, nilai suara dalam kelompok yang sama, lalu harga. Tier kualitas dan value tetap dibaca terpisah.</p><p>Filter meeting memakai ambang mic minimal A atau 7.5/10. Ambang suara untuk musik bisa kamu ubah. Nilai bertanda “rata-rata” dihitung dari seluruh komponen yang tersedia lengkap. Data kosong tetap ditandai belum tercatat. Ini patokan penyaringan, bukan hasil uji vfmaudio atau sertifikat audiophile.</p></details></div></section>
 
-      <section className="source-section" id="sumber" aria-labelledby="source-heading"><div><p className="section-index">Asal & kesegaran data</p><h2 id="source-heading">Kitab tetap jadi rujukan.</h2><p>Ringkasan ini membantu menyaring pilihan. Review lengkap dan tautan belanja milik penulis tetap tersedia di sumber asli.</p><a className="secondary-button" href={SOURCE_URL} target="_blank" rel="noreferrer">Buka Kitab Audio <ArrowUpRightIcon size={16} aria-hidden="true" /></a></div><dl className="source-dates"><div><dt>Pemeriksaan terakhir</dt><dd>{dateTime(status?.checkedAt)}</dd></div><div><dt>Data terakhir berhasil</dt><dd>{dateTime(status?.lastSuccessAt)}</dd></div><div><dt>Snapshot berubah</dt><dd>{dateTime(status?.lastChangedAt)}</dd></div><div><dt>Jadwal pemeriksaan</dt><dd>Setiap 6 jam, sekitar 01.17 / 07.17 / 13.17 / 19.17 WIB</dd></div><div><dt>Judul dari sumber</dt><dd>{catalog?.sourceTitle ?? 'Belum tersedia'}</dd></div></dl></section>
+      <InstallApp />
+
+      <section className="source-section" id="sumber" aria-labelledby="source-heading">
+        <div><p className="section-index">Asal & kesegaran data</p><h2 id="source-heading">Kitab tetap jadi rujukan.</h2><p>Ringkasan ini membantu menyaring pilihan. Review lengkap dan tautan belanja milik penulis tetap tersedia di sumber asli.</p><a className="secondary-button" href={SOURCE_URL} target="_blank" rel="noreferrer">Buka Kitab Audio <ArrowUpRightIcon size={16} aria-hidden="true" /></a></div>
+        <dl className="source-dates">
+          <div><dt>Pemeriksaan terakhir</dt><dd>{dateTime(status?.checkedAt)}</dd></div>
+          <div><dt>Data terakhir berhasil</dt><dd>{dateTime(status?.lastSuccessAt)}</dd></div>
+          <div><dt>Snapshot berubah</dt><dd>{dateTime(status?.lastChangedAt)}</dd></div>
+          <div><dt>Jadwal sinkronisasi</dt><dd>Setiap 14 hari. Jadwal dicek harian sekitar 07.17 WIB.</dd></div>
+          <div><dt>Jatuh tempo berikutnya</dt><dd>{dateTime(nextSyncAt(status?.lastSuccessAt ?? null))}</dd></div>
+          <div><dt>Judul dari sumber</dt><dd>{catalog?.sourceTitle ?? 'Belum tersedia'}</dd></div>
+        </dl>
+      </section>
     </main>
 
     <footer className="footer wrap"><p><strong>vfmaudio.</strong> Pilih dengan alasan.</p><p>Data: <a href={SOURCE_URL} target="_blank" rel="noreferrer">Fernanda Gunsan</a> · Proyek independen</p><a href="https://github.com/rezaprama/vfmaudio" target="_blank" rel="noreferrer">Kode sumber <ArrowUpRightIcon size={14} aria-hidden="true" /></a></footer>

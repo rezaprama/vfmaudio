@@ -19,7 +19,7 @@ else:
         'checkedAt': result['checkedAt'],
         'status': 'updated' if result['changed'] else 'unchanged',
         'productCount': result['count'],
-        'source': 'https://vfmaudio.rezaprama.workers.dev/api/status',
+        'source': 'https://vfmaudio.rezaprama.com/api/status',
     }
     record_path.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
     print('Recorded a real successful monthly source check.')

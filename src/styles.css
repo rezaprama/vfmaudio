@@ -65,6 +65,27 @@ h1 em { font-weight: 400; }
 .examples button:hover { background: var(--hover); }
 .parse-notice { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; color: var(--muted); }
 .parse-notice p + p { margin-top: 6px; }
+.install-shortcut { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; color: var(--muted); }
+.listening-note { margin-top: 22px; color: var(--muted); font-size: 13px; max-width: 250px; }
+.ranking-details { border-top: 1px solid var(--line); margin-top: 4px; }
+.ranking-details summary { min-height: 48px; padding-block: 14px; font-size: 13px; font-weight: 600; }
+.ranking-details p { margin-top: 8px; }
+.install-section { display: grid; gap: 24px; border-top: 1px solid var(--ink); padding: 34px 0; }
+.install-section h2 { font-family: 'Instrument Serif', serif; font-size: 38px; font-weight: 400; margin-top: 12px; }
+.install-section > div > p:not(.section-index) { color: var(--muted); font-size: 13px; margin-top: 12px; max-width: 460px; }
+.install-actions { display: flex; align-items: flex-start; flex-direction: column; justify-content: center; gap: 12px; }
+.install-intro, .install-note, .install-offline p { font-size: 13px; line-height: 1.8; color: var(--muted); }
+.install-now { margin-top: 20px; }
+.platform-options { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 20px; }
+.platform-options button { border: 1px solid var(--control-border); border-radius: 4px; min-height: 44px; padding: 10px 12px; font-size: 12px; }
+.platform-options button:hover { background: var(--hover); }
+.platform-options button.selected { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.install-steps { padding-left: 22px; font-size: 14px; line-height: 1.8; }
+.install-steps li { margin-bottom: 12px; padding-left: 5px; }
+.install-note { padding-top: 10px; }
+.install-offline { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 2px; }
+.install-offline > p { margin-bottom: 14px; }
+.install-status { padding: 12px; border: 1px solid var(--control-border); background: var(--surface); margin: 16px 0; font-size: 13px; }
 .data-warning { display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--control-border); padding: 16px; margin: 0 0 28px; background: var(--surface); font-size: 13px; }
 .data-warning > svg { flex-shrink: 0; }
 .data-warning > p { flex: 1; }
@@ -231,6 +252,7 @@ h1 em { font-weight: 400; }
   .results-heading { padding-top: 5px; min-height: 64px; }
   .results-heading h2 { font-size: 38px; }
   .method-section, .source-section { grid-template-columns: 1fr 1.65fr; gap: 60px; }
+  .install-section { grid-template-columns: 1fr 1fr; gap: 60px; padding-block: 42px; }
   .method-section { padding-block: 50px 60px; }
   .source-section { padding-block: 42px 60px; }
   .product-row { grid-template-columns: 30px minmax(0, 1fr); }

@@ -1,4 +1,5 @@
-import { fetchCatalog } from '../src/lib/source';
+import { fetchCatalog, SourceFetchError } from '../src/lib/source';
+import { nextSyncAt, SYNC_CHECK_CRON, SYNC_INTERVAL_DAYS } from '../src/lib/syncPolicy';
 import { timingSafeEqual } from 'node:crypto';
 import type { Catalog, SyncStatus } from '../src/lib/types';
 
@@ -71,7 +72,7 @@ export default {
       if (!timingSafeEqual(new Uint8Array(expected), new Uint8Array(received))) return json({ error: 'Akses ditolak.' }, 401);
       // Only an authenticated operator can invoke the same importer used by the cron trigger.
       try { return json(await syncCatalog(env)); }
-      catch { return json({ error: 'Sinkronisasi gagal. Snapshot terakhir dipertahankan.' }, 502); }
+      catch (error) { return json({ error: 'Sinkronisasi gagal. Snapshot terakhir dipertahankan.', detail: error instanceof Error ? error.message.slice(0, 400) : 'Importer gagal.', retryable: error instanceof SourceFetchError && error.retryable }, 502); }
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'Metode tidak didukung.' }, 405, { Allow: 'GET, HEAD' });
     try {
@@ -93,7 +94,7 @@ export default {
           env.DB.prepare('SELECT * FROM sync_state WHERE id = 1').first<StateRow>(),
           env.DB.prepare('SELECT checked_at, status, product_count, message FROM sync_runs ORDER BY id DESC LIMIT 10').all(),
         ]);
-        return json({ state, recent: recent.results, scheduler: 'github-actions', schedule: '17 */6 * * *', timezone: 'UTC' });
+        return json({ state, recent: recent.results, scheduler: 'github-actions', schedule: SYNC_CHECK_CRON, intervalDays: SYNC_INTERVAL_DAYS, nextSyncAt: nextSyncAt(state?.last_success_at ?? null), timezone: 'UTC' });
       }
       return json({ error: 'Endpoint tidak ditemukan.' }, 404);
     } catch (error) {
